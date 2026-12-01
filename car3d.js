@@ -7,6 +7,8 @@ import { DecalGeometry } from "three/addons/geometries/DecalGeometry.js";
 import { buildTrack, LOOP } from "./track.js";
 
 const CREAM = "#f1e6cc", BLUE = "#1236a8", ORANGE = "#f26a1b", NIGHT = "#0b1433";
+// unpacked size of car.glb: a server that compresses it reports a smaller total than what arrives
+const CAR_BYTES = 5767528;
 
 const LIVERIES = {
   cream: { body: CREAM, trim: BLUE, wide: BLUE, thin: ORANGE, disc: BLUE, digits: CREAM },
@@ -32,7 +34,7 @@ export async function mount({ host, url, reduced, progress = 0, labels = [], hol
   const camera = new THREE.PerspectiveCamera(26, 1, 0.2, 800);
 
   const gltf = await new GLTFLoader().loadAsync(url, (e) => {
-    if (e.total) onProgress?.(Math.round((e.loaded / e.total) * 100));
+    onProgress?.(Math.min(100, Math.round((e.loaded / Math.max(e.total, CAR_BYTES)) * 100)));
   });
   await document.fonts?.load("italic 900 300px Archivo").catch(() => {});
 
